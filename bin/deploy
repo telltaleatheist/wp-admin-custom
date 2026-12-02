@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Build the plugin and send it to a WordPress site over rsync and ssh.
+#
+#   WPAC_DEPLOY_HOST=myserver WPAC_DEPLOY_PATH=/path/to/wordpress bin/deploy [--activate]
+#
+# Only wp-content/plugins/wp-admin-custom/ on the server is touched.
+# --activate also activates the plugin with WP-CLI on the server.
+set -euo pipefail
+
+: "${WPAC_DEPLOY_HOST:?set WPAC_DEPLOY_HOST (an ssh host)}"
+: "${WPAC_DEPLOY_PATH:?set WPAC_DEPLOY_PATH (the WordPress root on that host)}"
+
+cd "$(dirname "$0")/.."
+
+if [ -n "$(git status --porcelain)" ]; then
+	echo "Refusing to deploy: there are uncommitted changes." >&2
+	exit 1
+fi
+
+npm run build --silent
+
+dest="$WPAC_DEPLOY_PATH/wp-content/plugins/wp-admin-custom/"
+files=(wp-admin-custom.php includes build readme.txt)
+existing=()
+for f in "${files[@]}"; do [ -e "$f" ] && existing+=("$f"); done
+
+rsync -az --delete --checksum "${existing[@]}" "$WPAC_DEPLOY_HOST:$dest"
+
+# Check every file arrived byte for byte.
+local_sums=$(find "${existing[@]}" -type f -print0 | sort -z | xargs -0 shasum -a 256)
+remote_sums=$(ssh "$WPAC_DEPLOY_HOST" "cd '$dest' && find ${existing[*]} -type f -print0 | sort -z | xargs -0 sha256sum" 2>/dev/null)
+if [ "$(echo "$local_sums" | awk '{print $1, $2}')" != "$(echo "$remote_sums" | awk '{print $1, $2}')" ]; then
+	echo "Deployed files do not match the local build." >&2
+	exit 1
+fi
+echo "Deployed $(git rev-parse --short HEAD); $(echo "$local_sums" | wc -l | tr -d ' ') files verified."
+
+if [ "${1:-}" = "--activate" ]; then
+	ssh "$WPAC_DEPLOY_HOST" "cd '$WPAC_DEPLOY_PATH' && wp plugin activate wp-admin-custom" 2>/dev/null
+fi
