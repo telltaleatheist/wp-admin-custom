@@ -21,6 +21,7 @@ interface Values {
 	postsPerPage: number;
 	defaultCategory: number;
 	searchVisible: boolean;
+	hiddenOnPurpose: boolean;
 	permalinks: string;
 	comments: 'off' | 'approve' | 'open';
 	commentsNeedName: boolean;
@@ -96,11 +97,14 @@ export function Settings() {
 	// The warning strip can turn search visibility back on from outside this screen.
 	const { searchHidden } = useSiteState();
 	useEffect( () => {
-		if ( ! data || data.values.searchVisible === ! searchHidden ) {
+		if ( ! data ) {
 			return;
 		}
-		setData( { ...data, values: { ...data.values, searchVisible: ! searchHidden } } );
-		setDraft( ( d ) => ( d ? { ...d, searchVisible: ! searchHidden } : d ) );
+		apiFetch< Payload >( { path: '/wpac/v1/settings' } ).then( ( d ) => {
+			const fresh = { searchVisible: d.values.searchVisible, hiddenOnPurpose: d.values.hiddenOnPurpose };
+			setData( { ...data, values: { ...data.values, ...fresh } } );
+			setDraft( ( x ) => ( x ? { ...x, ...fresh } : x ) );
+		} );
 	}, [ searchHidden ] ); // eslint-disable-line react-hooks/exhaustive-deps
 
 	// Warn before leaving with unsaved changes.
@@ -133,7 +137,7 @@ export function Settings() {
 			const d = await apiFetch< Payload >( { path: '/wpac/v1/settings', method: 'POST', data: changed } );
 			setData( d );
 			setDraft( d.values );
-			setSiteState( { searchHidden: ! d.values.searchVisible } );
+			setSiteState( { searchHidden: ! d.values.searchVisible && ! d.values.hiddenOnPurpose } );
 			setMessage( { tone: 'ok', text: 'Saved.' } );
 		} catch ( e ) {
 			setMessage( { tone: 'error', text: ( e as { message?: string } ).message ?? 'Saving failed.' } );
@@ -198,17 +202,24 @@ export function Settings() {
 }
 
 function SearchEngines( { v, set }: SectionProps ) {
+	let help = 'Google and other search engines may list this site.';
+	if ( ! v.searchVisible ) {
+		help = v.hiddenOnPurpose
+			? 'Search engines are asked not to list this site. You said that’s on purpose, so no warning shows.'
+			: 'Search engines are asked not to list this site. A warning shows on every screen while this is off.';
+	}
 	return (
-		<>
-			<Toggle
-				label="Visible to search engines"
-				checked={ v.searchVisible }
-				onChange={ ( on ) => set( 'searchVisible', on ) }
-				help={ v.searchVisible
-					? 'Google and other search engines may list this site.'
-					: 'Search engines are asked not to list this site. A warning shows on every screen while this is off.' }
-			/>
-		</>
+		<div className="wpac-stack">
+			<Toggle label="Visible to search engines" checked={ v.searchVisible } onChange={ ( on ) => set( 'searchVisible', on ) } help={ help } />
+			{ ! v.searchVisible && (
+				<Toggle
+					label="This site is private on purpose"
+					checked={ v.hiddenOnPurpose }
+					onChange={ ( on ) => set( 'hiddenOnPurpose', on ) }
+					help="For an intranet, a tool or a site still being built. Hides the warning."
+				/>
+			) }
+		</div>
 	);
 }
 

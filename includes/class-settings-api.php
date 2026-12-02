@@ -79,6 +79,7 @@ final class Settings_API {
 			'postsPerPage'      => (int) get_option( 'posts_per_page' ),
 			'defaultCategory'   => (int) get_option( 'default_category' ),
 			'searchVisible'     => (bool) get_option( 'blog_public' ),
+			'hiddenOnPurpose'   => (bool) get_option( 'wpac_hidden_on_purpose' ),
 			'permalinks'        => (string) get_option( 'permalink_structure' ),
 			'comments'          => $comments,
 			'commentsNeedName'  => (bool) get_option( 'require_name_email' ),
@@ -240,6 +241,12 @@ final class Settings_API {
 					break;
 				case 'searchVisible':
 					$writes['blog_public'] = $value ? 1 : 0;
+					if ( $value ) {
+						$writes['wpac_hidden_on_purpose'] = 0;
+					}
+					break;
+				case 'hiddenOnPurpose':
+					$writes['wpac_hidden_on_purpose'] = $value ? 1 : 0;
 					break;
 				case 'permalinks':
 					$value = (string) $value;
@@ -307,6 +314,11 @@ final class Settings_API {
 		}
 
 		return self::get();
+	}
+
+	/** Search engines are blocked and nobody has said that's deliberate. */
+	public static function search_warning(): bool {
+		return ! get_option( 'blog_public' ) && ! get_option( 'wpac_hidden_on_purpose' );
 	}
 
 	private static function invalid( string $key ): \WP_Error {

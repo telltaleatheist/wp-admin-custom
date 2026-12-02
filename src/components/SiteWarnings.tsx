@@ -17,11 +17,11 @@ export function SiteWarnings() {
 		return null;
 	}
 
-	const fix = async () => {
+	const send = async ( data: Record< string, boolean > ) => {
 		setBusy( true );
 		setError( '' );
 		try {
-			await apiFetch( { path: '/wpac/v1/settings', method: 'POST', data: { searchVisible: true } } );
+			await apiFetch( { path: '/wpac/v1/settings', method: 'POST', data } );
 			setSiteState( { searchHidden: false } );
 		} catch ( e ) {
 			setError( ( e as { message?: string } ).message ?? 'That didn’t work.' );
@@ -37,9 +37,14 @@ export function SiteWarnings() {
 				Search engines can’t see this site.{ error && ' ' + error }
 			</span>
 			{ config.can.options && (
-				<button className="wpac-strip__btn" onClick={ fix } disabled={ busy }>
-					{ busy ? 'Working…' : 'Make visible' }
-				</button>
+				<>
+					<button className="wpac-strip__quiet" onClick={ () => send( { hiddenOnPurpose: true } ) } disabled={ busy }>
+						It’s private on purpose
+					</button>
+					<button className="wpac-strip__btn" onClick={ () => send( { searchVisible: true } ) } disabled={ busy }>
+						{ busy ? 'Working…' : 'Make visible' }
+					</button>
+				</>
 			) }
 		</div>
 	);

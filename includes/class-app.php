@@ -103,7 +103,7 @@ final class App {
 				'plugins'      => current_user_can( 'activate_plugins' ),
 			),
 			'woocommerce' => class_exists( 'WooCommerce' ) && current_user_can( 'edit_shop_orders' ),
-			'searchHidden' => ! get_option( 'blog_public' ),
+			'searchHidden' => Settings_API::search_warning(),
 		);
 	}
 }
