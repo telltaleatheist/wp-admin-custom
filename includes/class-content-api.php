@@ -51,6 +51,19 @@ final class Content_API {
 		);
 		register_rest_route(
 			self::NS,
+			'/media-months',
+			array(
+				'methods'             => 'GET',
+				'callback'            => static function () {
+					global $wpdb;
+					$months = $wpdb->get_col( "SELECT DISTINCT DATE_FORMAT( post_date, '%Y-%m' ) AS m FROM {$wpdb->posts} WHERE post_type = 'attachment' ORDER BY m DESC" );
+					return rest_ensure_response( $months );
+				},
+				'permission_callback' => static fn() => current_user_can( 'upload_files' ),
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/comment-counts',
 			array(
 				'methods'             => 'GET',

@@ -36,7 +36,7 @@ interface HomeData {
 }
 
 /** Routes that have a real WPA screen; anything else opens in WP Admin. */
-const built = new Set( [ 'posts', 'pages', 'settings', 'comments' ] );
+const built = new Set( [ 'posts', 'pages', 'settings', 'comments', 'media' ] );
 
 function greeting(): string {
 	const h = new Date().getHours();

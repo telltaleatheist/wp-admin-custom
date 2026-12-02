@@ -3,9 +3,11 @@ import { getBlockTypes } from '@wordpress/blocks';
 import { registerCoreBlocks } from '@wordpress/block-library';
 import '@wordpress/format-library';
 import { uploadMedia } from '@wordpress/media-utils';
+import { registerMediaUpload } from '../media/blockMediaUpload';
 
 /** Core's blocks, registered once for the whole app. */
 export function ensureBlocks(): void {
+	registerMediaUpload();
 	if ( ! getBlockTypes().some( ( b ) => b.name === 'core/paragraph' ) ) {
 		registerCoreBlocks();
 	}

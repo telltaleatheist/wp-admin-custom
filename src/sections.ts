@@ -67,6 +67,6 @@ export interface CreateItem {
 export const createItems: CreateItem[] = [
 	{ label: 'Post', icon: 'posts', route: 'posts/new', show: config.can.editPosts },
 	{ label: 'Page', icon: 'pages', route: 'pages/new', show: config.can.editPages },
-	{ label: 'Upload', icon: 'upload', wpAdmin: 'media-new.php', show: config.can.upload },
+	{ label: 'Upload', icon: 'upload', route: 'media', show: config.can.upload },
 	{ label: 'Product', icon: 'products', wpAdmin: 'post-new.php?post_type=product', show: store },
 ];

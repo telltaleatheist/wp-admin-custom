@@ -5,6 +5,8 @@ import { config } from '../config';
 import { Icon } from '../components/Icon';
 import { Toggle } from '../ui/forms';
 import { errorText, plain, type Kind, type Post, type Term } from './types';
+import { MediaModal } from '../media/MediaModal';
+import { mediaFields, thumb, type Media } from '../media/api';
 
 export type Who = 'everyone' | 'private' | 'password';
 export type WhenChoice = 'now' | 'schedule' | 'draft' | 'review';
@@ -307,93 +309,49 @@ function Topics( { draft, setDraft }: { draft: Draft; setDraft: SetDraft } ) {
 	);
 }
 
-interface Media {
-	id: number;
-	source_url: string;
-	alt_text: string;
-	media_details?: { sizes?: Record< string, { source_url: string } > };
-}
-
-const thumb = ( m: Media ) => m.media_details?.sizes?.medium?.source_url ?? m.media_details?.sizes?.thumbnail?.source_url ?? m.source_url;
-
 function Featured( { id, onChange }: { id: number; onChange: ( id: number ) => void } ) {
 	const [ media, setMedia ] = useState< Media | null >( null );
 	const [ picking, setPicking ] = useState( false );
-	const [ library, setLibrary ] = useState< Media[] | null >( null );
-	const [ uploading, setUploading ] = useState( false );
-	const [ error, setError ] = useState( '' );
 
 	useEffect( () => {
 		if ( ! id ) {
 			setMedia( null );
 			return;
 		}
-		apiFetch< Media >( { path: `/wp/v2/media/${ id }?_fields=id,source_url,alt_text,media_details` } ).then( setMedia ).catch( () => setMedia( null ) );
+		apiFetch< Media >( { path: `/wp/v2/media/${ id }?context=edit&_fields=${ mediaFields }` } ).then( setMedia ).catch( () => setMedia( null ) );
 	}, [ id ] );
 
-	useEffect( () => {
-		if ( picking && ! library ) {
-			apiFetch< Media[] >( { path: '/wp/v2/media?media_type=image&per_page=24&_fields=id,source_url,alt_text,media_details' } ).then( setLibrary ).catch( ( e ) => setError( errorText( e ) ) );
-		}
-	}, [ picking, library ] );
-
-	const upload = async ( file: File ) => {
-		setUploading( true );
-		setError( '' );
-		try {
-			const body = new FormData();
-			body.append( 'file', file, file.name );
-			const m = await apiFetch< Media >( { path: '/wp/v2/media', method: 'POST', body } );
-			setLibrary( ( l ) => [ m, ...( l ?? [] ) ] );
-			onChange( m.id );
-			setPicking( false );
-		} catch ( e ) {
-			setError( errorText( e, 'The upload failed.' ) );
-		} finally {
-			setUploading( false );
-		}
-	};
+	const src = media ? thumb( media ) : null;
 
 	return (
 		<div className="wpac-featured">
-			{ media ? (
+			{ media && src ? (
 				<div className="wpac-featured__current">
-					<img src={ thumb( media ) } alt={ media.alt_text } />
+					<img src={ src } alt={ media.alt_text } />
 					<div className="wpac-inline">
-						<button className="wpac-btn wpac-btn--ghost" onClick={ () => setPicking( ! picking ) }>Change</button>
+						<button className="wpac-btn wpac-btn--ghost" onClick={ () => setPicking( true ) }>Change</button>
 						<button className="wpac-btn wpac-btn--ghost" onClick={ () => onChange( 0 ) }>Remove</button>
 					</div>
 				</div>
 			) : (
-				<button className="wpac-featured__empty" onClick={ () => setPicking( ! picking ) }>
+				<button className="wpac-featured__empty" onClick={ () => setPicking( true ) }>
 					<Icon name="image" size={ 22 } />
 					Choose an image
 				</button>
 			) }
 			{ picking && (
-				<div className="wpac-picker">
-					{ config.can.upload && (
-						<label className="wpac-btn wpac-btn--ghost wpac-picker__upload">
-							<Icon name="upload" size={ 16 } />
-							{ uploading ? 'Uploading…' : 'Upload from this device' }
-							<input type="file" accept="image/*" hidden onChange={ ( e ) => e.target.files?.[ 0 ] && upload( e.target.files[ 0 ] ) } />
-						</label>
-					) }
-					{ library === null ? <p className="wpac-loading">Loading images…</p> : library.length === 0 ? <p className="wpac-field__help">No images yet.</p> : (
-						<div className="wpac-picker__grid">
-							{ library.map( ( m ) => (
-								<button key={ m.id } className={ 'wpac-picker__item' + ( m.id === id ? ' is-on' : '' ) } onClick={ () => {
-									onChange( m.id );
-									setPicking( false );
-								} } aria-label={ m.alt_text || 'Image ' + m.id }>
-									<img src={ thumb( m ) } alt="" loading="lazy" />
-								</button>
-							) ) }
-						</div>
-					) }
-				</div>
+				<MediaModal
+					title="Featured image"
+					only={ [ 'image' ] }
+					initial={ id ? [ id ] : [] }
+					onClose={ () => setPicking( false ) }
+					onChoose={ ( [ m ] ) => {
+						setMedia( m );
+						onChange( m.id );
+						setPicking( false );
+					} }
+				/>
 			) }
-			{ error && <p className="wpac-field__help is-error">{ error }</p> }
 		</div>
 	);
 }
