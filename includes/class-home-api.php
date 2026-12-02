@@ -87,15 +87,20 @@ final class Home_API {
 			$total   = (int) $updates['counts']['total'];
 			if ( $total ) {
 				$parts = array();
-				foreach ( array(
-					'wordpress' => __( 'WordPress', 'wp-admin-custom' ),
-					'plugins'   => __( 'plugins', 'wp-admin-custom' ),
-					'themes'    => __( 'themes', 'wp-admin-custom' ),
-					'translations' => __( 'translations', 'wp-admin-custom' ),
-				) as $key => $label ) {
-					if ( ! empty( $updates['counts'][ $key ] ) ) {
-						$parts[] = ( 'wordpress' === $key || 'translations' === $key ) ? $label : $updates['counts'][ $key ] . ' ' . $label;
-					}
+				$c     = $updates['counts'];
+				if ( ! empty( $c['wordpress'] ) ) {
+					$parts[] = __( 'WordPress itself', 'wp-admin-custom' );
+				}
+				if ( ! empty( $c['plugins'] ) ) {
+					/* translators: %d: number of plugins */
+					$parts[] = sprintf( _n( '%d plugin', '%d plugins', $c['plugins'], 'wp-admin-custom' ), $c['plugins'] );
+				}
+				if ( ! empty( $c['themes'] ) ) {
+					/* translators: %d: number of themes */
+					$parts[] = sprintf( _n( '%d theme', '%d themes', $c['themes'], 'wp-admin-custom' ), $c['themes'] );
+				}
+				if ( ! empty( $c['translations'] ) ) {
+					$parts[] = __( 'translations', 'wp-admin-custom' );
 				}
 				$attention[] = array(
 					'id'      => 'updates',
