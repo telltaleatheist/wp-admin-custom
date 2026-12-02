@@ -1185,6 +1185,23 @@ body.wpac-body {
 	background-color: var(--wpac-panel);
 }
 
+.wpac-row__branch {
+	position: absolute;
+	margin: 9px 0 0 -16px;
+	width: 10px;
+	height: 10px;
+	border-left: 1px solid var(--wpac-line);
+	border-bottom: 1px solid var(--wpac-line);
+}
+
+.wpac-cell--title {
+	position: relative;
+}
+
+.wpac-stack--s {
+	gap: 10px;
+}
+
 /* Menus */
 
 .wpac-menu {

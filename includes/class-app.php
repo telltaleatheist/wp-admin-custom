@@ -98,6 +98,7 @@ final class App {
 				'editPosts'    => current_user_can( 'edit_posts' ),
 				'publishPosts' => current_user_can( 'publish_posts' ),
 				'editPages'    => current_user_can( 'edit_pages' ),
+				'publishPages' => current_user_can( 'publish_pages' ),
 				'upload'       => current_user_can( 'upload_files' ),
 				'manageTerms'  => current_user_can( 'manage_categories' ),
 				'moderate'     => current_user_can( 'moderate_comments' ),

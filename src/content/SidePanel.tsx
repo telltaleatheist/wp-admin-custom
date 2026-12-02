@@ -23,6 +23,9 @@ export interface Draft {
 	when: WhenChoice;
 	/** UTC, "YYYY-MM-DDTHH:MM:SS", for a schedule. */
 	dateGmt: string;
+	parent: number;
+	order: number;
+	template: string;
 }
 
 type SetDraft = Dispatch< SetStateAction< Draft > >;
@@ -82,6 +85,12 @@ export function SidePanel( { kind, draft, setDraft, post, onTrash }: Props ) {
 				</Section>
 			) }
 
+			{ kind.hierarchical && (
+				<Section title="Where does it sit?" hint="Put it under another page to group them, e.g. Team under About.">
+					<Placement kind={ kind } draft={ draft } setDraft={ setDraft } post={ post } />
+				</Section>
+			) }
+
 			{ kind.topics && (
 				<Section title="Topics" hint="Categories are the big sections of your site. Tags are loose labels.">
 					<Topics draft={ draft } setDraft={ setDraft } />
@@ -92,9 +101,11 @@ export function SidePanel( { kind, draft, setDraft, post, onTrash }: Props ) {
 				<Featured id={ draft.featured } onChange={ ( v ) => set( 'featured', v ) } />
 			</Section>
 
-			<Section title="Summary" hint="Shown in lists and search results. Leave empty to use the start of the text.">
-				<textarea className="wpac-input wpac-textarea" rows={ 3 } value={ draft.excerpt } onChange={ ( e ) => set( 'excerpt', e.target.value ) } aria-label="Summary" />
-			</Section>
+			{ kind.excerpt && (
+				<Section title="Summary" hint="Shown in lists and search results. Leave empty to use the start of the text.">
+					<textarea className="wpac-input wpac-textarea" rows={ 3 } value={ draft.excerpt } onChange={ ( e ) => set( 'excerpt', e.target.value ) } aria-label="Summary" />
+				</Section>
+			) }
 
 			<Section title="Address">
 				<input className="wpac-input" value={ draft.slug } placeholder={ post?.generated_slug ?? 'made from the title' } onChange={ ( e ) => set( 'slug', e.target.value.toLowerCase().replace( /\s+/g, '-' ) ) } aria-label="Address" />
@@ -402,5 +413,71 @@ function TrashButton( { onTrash }: { onTrash: () => Promise< void > } ) {
 			) }
 			{ error && <p className="wpac-field__help is-error">{ error }</p> }
 		</section>
+	);
+}
+
+interface PageItem {
+	id: number;
+	parent: number;
+	title: { rendered: string };
+}
+
+/** Parent page, order and template. */
+function Placement( { kind, draft, setDraft, post }: { kind: Kind; draft: Draft; setDraft: SetDraft; post: Post | null } ) {
+	const [ pages, setPages ] = useState< PageItem[] >( [] );
+	const [ templates, setTemplates ] = useState< Array< { slug: string; name: string } > >( [] );
+
+	useEffect( () => {
+		apiFetch< PageItem[] >( { path: `/wp/v2/${ kind.rest }?context=edit&per_page=100&status=publish,draft,private,future,pending&orderby=title&order=asc&_fields=id,parent,title` } ).then( setPages ).catch( () => {} );
+		apiFetch< { templates: Array< { slug: string; name: string } > } >( { path: '/wpac/v1/content-summary?type=' + kind.type } ).then( ( r ) => setTemplates( r.templates ) ).catch( () => {} );
+	}, [ kind ] );
+
+	// A page can't sit under itself or under one of its own children.
+	const blocked = new Set< number >();
+	if ( post ) {
+		blocked.add( post.id );
+		let grew = true;
+		while ( grew ) {
+			grew = false;
+			for ( const p of pages ) {
+				if ( blocked.has( p.parent ) && ! blocked.has( p.id ) ) {
+					blocked.add( p.id );
+					grew = true;
+				}
+			}
+		}
+	}
+
+	return (
+		<div className="wpac-stack wpac-stack--s">
+			<select className="wpac-input wpac-select" value={ draft.parent } onChange={ ( e ) => {
+				const v = Number( e.target.value );
+				setDraft( ( d ) => ( { ...d, parent: v } ) );
+			} } aria-label="Parent page">
+				<option value={ 0 }>At the top level</option>
+				{ pages.filter( ( p ) => ! blocked.has( p.id ) ).map( ( p ) => (
+					<option key={ p.id } value={ p.id }>Under: { plain( p.title.rendered ) || '(no title)' }</option>
+				) ) }
+			</select>
+			<label className="wpac-panel__date">
+				<span>Order among its neighbours (lower comes first)</span>
+				<input className="wpac-input" type="number" value={ draft.order } onChange={ ( e ) => {
+					const v = Number( e.target.value ) || 0;
+					setDraft( ( d ) => ( { ...d, order: v } ) );
+				} } />
+			</label>
+			{ templates.length > 0 && (
+				<label className="wpac-panel__date">
+					<span>Template</span>
+					<select className="wpac-input wpac-select" value={ draft.template } onChange={ ( e ) => {
+						const v = e.target.value;
+						setDraft( ( d ) => ( { ...d, template: v } ) );
+					} }>
+						<option value="">The theme’s default</option>
+						{ templates.map( ( t ) => <option key={ t.slug } value={ t.slug }>{ t.name }</option> ) }
+					</select>
+				</label>
+			) }
+		</div>
 	);
 }

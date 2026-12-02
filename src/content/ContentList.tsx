@@ -79,15 +79,19 @@ export function ContentList( { kind }: { kind: Kind } ) {
 		apiFetch< Summary >( { path: '/wpac/v1/content-summary?type=' + kind.type } ).then( setSummary ).catch( () => {} );
 	}, [ kind, reload ] );
 
+	// Pages show as a tree, unless a search or filter makes that meaningless.
+	const tree = kind.hierarchical && ! query && ! author && view !== 'trash';
+
 	useEffect( () => {
 		let live = true;
 		const params = new URLSearchParams( {
 			context: 'edit',
-			per_page: String( PER_PAGE ),
+			per_page: String( tree ? 100 : PER_PAGE ),
 			page: String( page ),
-			_embed: 'author,wp:term',
+			_embed: kind.topics ? 'author,wp:term' : 'author',
 			status: view === 'all' ? 'publish,future,draft,pending,private' : view,
-			orderby: view === 'draft' || view === 'pending' ? 'modified' : 'date',
+			orderby: tree ? 'menu_order' : view === 'draft' || view === 'pending' ? 'modified' : 'date',
+			order: tree ? 'asc' : 'desc',
 		} );
 		if ( query ) {
 			params.set( 'search', query );
@@ -104,7 +108,7 @@ export function ContentList( { kind }: { kind: Kind } ) {
 				if ( ! live ) {
 					return;
 				}
-				setItems( r.items );
+				setItems( tree ? asTree( r.items ) : r.items );
 				setTotal( r.total );
 				setPages( r.pages );
 				setSelected( ( s ) => s.filter( ( id ) => r.items.some( ( p ) => p.id === id ) ) );
@@ -113,7 +117,7 @@ export function ContentList( { kind }: { kind: Kind } ) {
 		return () => {
 			live = false;
 		};
-	}, [ kind, view, query, category, author, page, reload ] );
+	}, [ kind, view, query, category, author, page, reload, tree ] );
 
 	const refresh = () => setReload( ( r ) => r + 1 );
 
@@ -287,6 +291,7 @@ export function ContentList( { kind }: { kind: Kind } ) {
 						<Row
 							key={ p.id }
 							post={ p }
+							depth={ tree ? depthOf( p, items ) : 0 }
 							kind={ kind }
 							columns={ shownColumns }
 							selected={ selected.includes( p.id ) }
@@ -324,8 +329,9 @@ export function ContentList( { kind }: { kind: Kind } ) {
 
 type Actions = Record< 'publish' | 'draft' | 'trash' | 'restore' | 'destroy', ( ids: number[] ) => void >;
 
-function Row( { post: p, kind, columns, selected, busy, onSelect, actions }: {
+function Row( { post: p, depth, kind, columns, selected, busy, onSelect, actions }: {
 	post: Post;
+	depth: number;
 	kind: Kind;
 	columns: Column[];
 	selected: boolean;
@@ -359,7 +365,8 @@ function Row( { post: p, kind, columns, selected, busy, onSelect, actions }: {
 			<span role="cell" className="wpac-cell wpac-cell--check">
 				<input type="checkbox" checked={ selected } onChange={ onSelect } aria-label={ 'Select ' + title } />
 			</span>
-			<span role="cell" className="wpac-cell wpac-cell--title">
+			<span role="cell" className="wpac-cell wpac-cell--title" style={ depth ? { paddingLeft: 12 + depth * 22 } : undefined }>
+				{ depth > 0 && <span className="wpac-row__branch" aria-hidden="true" /> }
 				{ p.status === 'trash' ? (
 					<span className="wpac-row__title">{ title }</span>
 				) : (
@@ -424,4 +431,38 @@ function ConfirmButton( { label, confirm, onConfirm, small }: { label: string; c
 	) : (
 		<button className={ cls } onClick={ () => setAsking( true ) }>{ label }</button>
 	);
+}
+
+/** Parents first, each followed by its children, in menu order then title. */
+function asTree( items: Post[] ): Post[] {
+	const ids = new Set( items.map( ( p ) => p.id ) );
+	const kids = new Map< number, Post[] >();
+	for ( const p of items ) {
+		const parent = p.parent && ids.has( p.parent ) ? p.parent : 0;
+		kids.set( parent, [ ...( kids.get( parent ) ?? [] ), p ] );
+	}
+	const out: Post[] = [];
+	const walk = ( parent: number ) => {
+		const list = ( kids.get( parent ) ?? [] ).sort( ( a, b ) => ( a.menu_order ?? 0 ) - ( b.menu_order ?? 0 ) || plain( a.title.rendered ).localeCompare( plain( b.title.rendered ) ) );
+		for ( const p of list ) {
+			out.push( p );
+			walk( p.id );
+		}
+	};
+	walk( 0 );
+	return out;
+}
+
+function depthOf( p: Post, items: Post[] ): number {
+	let depth = 0;
+	let cur: Post | undefined = p;
+	while ( cur?.parent && depth < 10 ) {
+		const parentId: number = cur.parent;
+		cur = items.find( ( x ) => x.id === parentId );
+		if ( ! cur ) {
+			break;
+		}
+		depth++;
+	}
+	return depth;
 }

@@ -11,6 +11,7 @@ export interface WpacConfig {
 		editPosts: boolean;
 		publishPosts: boolean;
 		editPages: boolean;
+		publishPages: boolean;
 		upload: boolean;
 		manageTerms: boolean;
 		moderate: boolean;

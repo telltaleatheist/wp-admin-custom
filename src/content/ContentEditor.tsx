@@ -21,6 +21,7 @@ function toDraft( p: Post | null ): Draft {
 		return {
 			title: '', excerpt: '', slug: '', password: '', sticky: false, categories: [], tags: [],
 			featured: 0, comments: 'open', who: 'everyone', when: 'draft', dateGmt: '',
+			parent: 0, order: 0, template: '',
 		};
 	}
 	let who: Who = 'everyone';
@@ -39,17 +40,20 @@ function toDraft( p: Post | null ): Draft {
 	}
 	return {
 		title: p.title.raw,
-		excerpt: p.excerpt.raw,
+		excerpt: p.excerpt?.raw ?? '',
 		slug: p.slug,
 		password: p.password,
 		sticky: !! p.sticky,
 		categories: p.categories ?? [],
 		tags: p.tags ?? [],
-		featured: p.featured_media,
+		featured: p.featured_media ?? 0,
 		comments: p.comment_status,
 		who,
 		when,
 		dateGmt: p.date_gmt ?? '',
+		parent: p.parent ?? 0,
+		order: p.menu_order ?? 0,
+		template: p.template ?? '',
 	};
 }
 
@@ -121,12 +125,14 @@ export function ContentEditor( { kind, id }: { kind: Kind; id: number | null } )
 	const payload = useCallback( ( status: Status ) => {
 		const data: Record< string, unknown > = {
 			title: draft.title,
-			excerpt: draft.excerpt,
 			status,
 			password: draft.who === 'password' ? draft.password : '',
 			featured_media: draft.featured,
 			comment_status: draft.comments,
 		};
+		if ( kind.excerpt ) {
+			data.excerpt = draft.excerpt;
+		}
 		if ( draft.slug !== saved.slug ) {
 			data.slug = draft.slug;
 		}
@@ -136,6 +142,11 @@ export function ContentEditor( { kind, id }: { kind: Kind; id: number | null } )
 		}
 		if ( kind.pinnable ) {
 			data.sticky = draft.sticky;
+		}
+		if ( kind.hierarchical ) {
+			data.parent = draft.parent;
+			data.menu_order = draft.order;
+			data.template = draft.template;
 		}
 		if ( status === 'future' && draft.dateGmt ) {
 			data.date_gmt = draft.dateGmt;
@@ -217,7 +228,7 @@ export function ContentEditor( { kind, id }: { kind: Kind; id: number | null } )
 			await apiFetch( {
 				path: `/wp/v2/${ kind.rest }/${ postId }/autosaves`,
 				method: 'POST',
-				data: { title: draft.title, excerpt: draft.excerpt, content: classic ? post?.content.raw : serialize( blocks ) },
+				data: { title: draft.title, ...( kind.excerpt ? { excerpt: draft.excerpt } : {} ), content: classic ? post?.content.raw : serialize( blocks ) },
 			} );
 			setMessage( { tone: 'info', text: 'Backup saved. The live ' + kind.singular + ' hasn’t changed yet.' } );
 		} catch {

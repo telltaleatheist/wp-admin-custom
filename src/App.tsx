@@ -5,12 +5,13 @@ import { useRoute } from './router';
 import { Placeholder } from './screens/Placeholder';
 import { NotFound } from './screens/NotFound';
 import { Settings } from './screens/Settings';
-import { Posts } from './screens/Posts';
+import { Pages, Posts } from './screens/Content';
 
 /** Screens that are built. Every other section shows its placeholder. */
 const screens: Record< string, ComponentType > = {
 	settings: Settings,
 	posts: Posts,
+	pages: Pages,
 };
 
 export function App() {

@@ -104,10 +104,36 @@ final class Content_API {
 
 		return rest_ensure_response(
 			array(
-				'counts'  => $out,
-				'authors' => $authors,
+				'counts'    => $out,
+				'authors'   => $authors,
+				'templates' => self::templates( $type ),
 			)
 		);
+	}
+
+	/** The templates a post of this type can use, by slug, with readable names. */
+	private static function templates( string $type ): array {
+		$out = array();
+		foreach ( wp_get_theme()->get_page_templates( null, $type ) as $file => $name ) {
+			$out[] = array(
+				'slug' => $file,
+				'name' => $name,
+			);
+		}
+		if ( wp_is_block_theme() ) {
+			// Core usually lists these in get_page_templates() already.
+			$seen = wp_list_pluck( $out, 'slug' );
+			foreach ( get_block_templates( array( 'post_type' => $type ), 'wp_template' ) as $t ) {
+				if ( ! $t->is_custom || in_array( $t->slug, $seen, true ) ) {
+					continue;
+				}
+				$out[] = array(
+					'slug' => $t->slug,
+					'name' => $t->title ? $t->title : $t->slug,
+				);
+			}
+		}
+		return $out;
 	}
 
 	public static function restore( \WP_REST_Request $r ) {

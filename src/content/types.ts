@@ -11,6 +11,10 @@ export interface Kind {
 	plural: string;
 	topics: boolean;
 	pinnable: boolean;
+	/** Has a summary (excerpt) field. */
+	excerpt: boolean;
+	/** Pages: a parent, an order and a tree in the list. */
+	hierarchical: boolean;
 	canPublish: boolean;
 }
 
@@ -21,7 +25,21 @@ export const postKind: Kind = {
 	plural: 'posts',
 	topics: true,
 	pinnable: true,
+	excerpt: true,
+	hierarchical: false,
 	canPublish: config.can.publishPosts,
+};
+
+export const pageKind: Kind = {
+	rest: 'pages',
+	type: 'page',
+	singular: 'page',
+	plural: 'pages',
+	topics: false,
+	pinnable: false,
+	excerpt: false,
+	hierarchical: true,
+	canPublish: config.can.publishPages,
 };
 
 export type Status = 'publish' | 'future' | 'draft' | 'pending' | 'private' | 'trash' | 'auto-draft';
@@ -46,11 +64,14 @@ export interface Post {
 	password: string;
 	title: { raw: string; rendered: string };
 	content: { raw: string; rendered: string; block_version?: number };
-	excerpt: { raw: string; rendered: string };
+	excerpt?: { raw: string; rendered: string };
 	author: number;
 	featured_media: number;
 	comment_status: 'open' | 'closed';
 	sticky?: boolean;
+	parent?: number;
+	menu_order?: number;
+	template?: string;
 	categories?: number[];
 	tags?: number[];
 	_embedded?: {
@@ -63,6 +84,7 @@ export interface Post {
 export interface Summary {
 	counts: Record< 'all' | 'publish' | 'future' | 'draft' | 'pending' | 'private' | 'trash', number >;
 	authors: Array< { id: number; name: string } >;
+	templates: Array< { slug: string; name: string } >;
 }
 
 export interface ListResult< T > {
