@@ -19,7 +19,9 @@ define( 'WPAC_SLUG', 'wp-admin-custom' );
 require_once WPAC_DIR . 'includes/class-optin.php';
 require_once WPAC_DIR . 'includes/class-redirect.php';
 require_once WPAC_DIR . 'includes/class-app.php';
+require_once WPAC_DIR . 'includes/class-settings-api.php';
 
 add_action( 'init', array( 'WPAC\\Optin', 'init' ) );
 WPAC\Redirect::init();
 WPAC\App::init();
+WPAC\Settings_API::init();

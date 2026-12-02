@@ -6,6 +6,7 @@ import { href } from '../router';
 import { Icon } from './Icon';
 import { CreateMenu } from './CreateMenu';
 import { JumpTo } from './JumpTo';
+import { SiteWarnings } from './SiteWarnings';
 
 interface Props {
 	current: Section | undefined;
@@ -125,6 +126,7 @@ export function Shell( { current, children }: Props ) {
 						<span className="wpac-back__short">WP Admin</span>
 					</a>
 				</header>
+				<SiteWarnings />
 				<main className="wpac-content">{ children }</main>
 			</div>
 

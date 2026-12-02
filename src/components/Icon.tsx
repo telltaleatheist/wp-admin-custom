@@ -24,6 +24,7 @@ const paths = {
 	search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3',
 	upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
 	arrow: 'M5 12h14M13 6l6 6-6 6',
+	warning: 'M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
 } as const;
 
 export type IconName = keyof typeof paths;

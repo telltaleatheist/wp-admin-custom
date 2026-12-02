@@ -19,6 +19,8 @@ export interface WpacConfig {
 		plugins: boolean;
 	};
 	woocommerce: boolean;
+	/** "Visible to search engines" is off. */
+	searchHidden: boolean;
 	/** The admin theme id; WPA-18 makes it per user and per site. */
 	theme?: string;
 }
