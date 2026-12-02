@@ -12,12 +12,15 @@ export interface WpacConfig {
 		editPages: boolean;
 		upload: boolean;
 		manageTerms: boolean;
+		moderate: boolean;
 		themeOptions: boolean;
 		listUsers: boolean;
 		options: boolean;
 		plugins: boolean;
 	};
 	woocommerce: boolean;
+	/** The admin theme id; WPA-18 makes it per user and per site. */
+	theme?: string;
 }
 
 declare global {

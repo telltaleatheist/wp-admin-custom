@@ -96,6 +96,7 @@ final class App {
 				'editPages'    => current_user_can( 'edit_pages' ),
 				'upload'       => current_user_can( 'upload_files' ),
 				'manageTerms'  => current_user_can( 'manage_categories' ),
+				'moderate'     => current_user_can( 'moderate_comments' ),
 				'themeOptions' => current_user_can( 'edit_theme_options' ),
 				'listUsers'    => current_user_can( 'list_users' ),
 				'options'      => current_user_can( 'manage_options' ),
