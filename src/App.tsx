@@ -6,9 +6,11 @@ import { Placeholder } from './screens/Placeholder';
 import { NotFound } from './screens/NotFound';
 import { Settings } from './screens/Settings';
 import { Pages, Posts } from './screens/Content';
+import { Home } from './screens/Home';
 
 /** Screens that are built. Every other section shows its placeholder. */
 const screens: Record< string, ComponentType > = {
+	'': Home,
 	settings: Settings,
 	posts: Posts,
 	pages: Pages,

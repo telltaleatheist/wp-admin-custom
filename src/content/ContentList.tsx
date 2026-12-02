@@ -40,8 +40,8 @@ interface Toast {
 	tone?: 'ok' | 'error';
 }
 
-export function ContentList( { kind }: { kind: Kind } ) {
-	const [ view, setView ] = useState< View >( 'all' );
+export function ContentList( { kind, initialView }: { kind: Kind; initialView?: string } ) {
+	const [ view, setView ] = useState< View >( () => ( views.some( ( v ) => v.id === initialView ) ? ( initialView as View ) : 'all' ) );
 	const [ search, setSearch ] = useState( '' );
 	const [ query, setQuery ] = useState( '' );
 	const [ category, setCategory ] = useState( 0 );

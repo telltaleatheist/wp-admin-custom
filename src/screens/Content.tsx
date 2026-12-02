@@ -5,7 +5,10 @@ import { pageKind, postKind, type Kind } from '../content/types';
 
 /** #/<kind> is the list; #/<kind>/new and #/<kind>/<id> open the editor. */
 function ContentScreen( { kind }: { kind: Kind } ) {
-	const [ , sub ] = useRoute();
+	const [ , sub, arg ] = useRoute();
+	if ( sub === 'status' && arg ) {
+		return <ContentList key={ arg } kind={ kind } initialView={ arg } />;
+	}
 	if ( sub === 'new' ) {
 		return <ContentEditor key="new" kind={ kind } id={ null } />;
 	}

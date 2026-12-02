@@ -21,9 +21,11 @@ require_once WPAC_DIR . 'includes/class-redirect.php';
 require_once WPAC_DIR . 'includes/class-app.php';
 require_once WPAC_DIR . 'includes/class-settings-api.php';
 require_once WPAC_DIR . 'includes/class-content-api.php';
+require_once WPAC_DIR . 'includes/class-home-api.php';
 
 add_action( 'init', array( 'WPAC\\Optin', 'init' ) );
 WPAC\Redirect::init();
 WPAC\App::init();
 WPAC\Settings_API::init();
 WPAC\Content_API::init();
+WPAC\Home_API::init();
