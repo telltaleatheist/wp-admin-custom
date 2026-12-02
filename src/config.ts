@@ -1,9 +1,23 @@
 export interface WpacConfig {
 	siteName: string;
+	siteUrl: string;
 	adminUrl: string;
+	backUrl: string;
+	logoutUrl: string;
 	restRoot: string;
 	nonce: string;
-	user: string;
+	user: { id: number; name: string; avatar: string };
+	can: {
+		editPosts: boolean;
+		editPages: boolean;
+		upload: boolean;
+		manageTerms: boolean;
+		themeOptions: boolean;
+		listUsers: boolean;
+		options: boolean;
+		plugins: boolean;
+	};
+	woocommerce: boolean;
 }
 
 declare global {
@@ -13,3 +27,10 @@ declare global {
 }
 
 export const config: WpacConfig = window.wpacConfig;
+
+/** A wp-admin URL that does not bounce back to the new admin. */
+export function wpAdminUrl( path = 'index.php' ): string {
+	const url = new URL( path, config.adminUrl );
+	url.searchParams.set( 'wpac-back', '1' );
+	return url.toString();
+}

@@ -1,9 +1,9 @@
 {
   "$schema": "https://playground.wordpress.net/blueprint-schema.json",
-  "landingPage": "/wp-admin/admin.php?page=wp-admin-custom",
+  "landingPage": "/wp-admin/",
   "preferredVersions": { "php": "8.3", "wp": "latest" },
   "steps": [
     { "step": "activatePlugin", "pluginPath": "wp-admin-custom/wp-admin-custom.php" },
-    { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; foreach (['News','Guides'] as $c) { wp_insert_term($c, 'category'); } for ($i = 1; $i <= 5; $i++) { wp_insert_post(['post_title' => \"Sample post $i\", 'post_content' => \"<!-- wp:paragraph --><p>Sample content $i.</p><!-- /wp:paragraph -->\", 'post_status' => $i % 2 ? 'publish' : 'draft', 'tags_input' => ['sample']]); } wp_insert_post(['post_title' => 'About', 'post_type' => 'page', 'post_status' => 'publish']);" }
+    { "step": "runPHP", "code": "<?php require '/wordpress/wp-load.php'; foreach (['News','Guides'] as $c) { wp_insert_term($c, 'category'); } for ($i = 1; $i <= 5; $i++) { wp_insert_post(['post_title' => \"Sample post $i\", 'post_content' => \"<!-- wp:paragraph --><p>Sample content $i.</p><!-- /wp:paragraph -->\", 'post_status' => $i % 2 ? 'publish' : 'draft', 'tags_input' => ['sample']]); } update_user_meta(1, 'wpac_enabled', true); wp_insert_post(['post_title' => 'About', 'post_type' => 'page', 'post_status' => 'publish']);" }
   ]
 }

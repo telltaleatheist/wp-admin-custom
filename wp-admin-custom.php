@@ -16,6 +16,10 @@ define( 'WPAC_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPAC_URL', plugin_dir_url( __FILE__ ) );
 define( 'WPAC_SLUG', 'wp-admin-custom' );
 
+require_once WPAC_DIR . 'includes/class-optin.php';
+require_once WPAC_DIR . 'includes/class-redirect.php';
 require_once WPAC_DIR . 'includes/class-app.php';
 
+add_action( 'init', array( 'WPAC\\Optin', 'init' ) );
+WPAC\Redirect::init();
 WPAC\App::init();
