@@ -9,6 +9,7 @@ export interface WpacConfig {
 	user: { id: number; name: string; avatar: string };
 	can: {
 		editPosts: boolean;
+		publishPosts: boolean;
 		editPages: boolean;
 		upload: boolean;
 		manageTerms: boolean;

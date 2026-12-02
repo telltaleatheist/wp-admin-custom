@@ -24,7 +24,14 @@ const paths = {
 	search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.3-4.3',
 	upload: 'M12 16V4M7 9l5-5 5 5M4 20h16',
 	arrow: 'M5 12h14M13 6l6 6-6 6',
-	warning: 'M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
+	more: 'M5 12h.01M12 12h.01M19 12h.01',
+	columns: 'M4 4h16v16H4zM10 4v16M15 4v16',
+	pin: 'M9 4h6l-1 6 4 3H6l4-3zM12 13v8',
+	image: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15 9.5a1.5 1.5 0 1 0 0-.01',
+	undo: 'M9 14 4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3',
+	redo: 'M15 14l5-5-5-5M20 9H9a5 5 0 0 0 0 10h3',
+	check: 'M5 12l5 5L20 7',
+	warning:'M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
 } as const;
 
 export type IconName = keyof typeof paths;

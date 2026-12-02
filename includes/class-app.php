@@ -49,6 +49,9 @@ final class App {
 
 		wp_register_script( 'wpac-app', WPAC_URL . 'build/index.js', $asset['dependencies'], $asset['version'], true );
 		wp_add_inline_script( 'wpac-app', 'window.wpacConfig = ' . wp_json_encode( self::config() ) . ';', 'before' );
+		if ( in_array( 'wp-blocks', $asset['dependencies'], true ) ) {
+			Content_API::bootstrap_blocks();
+		}
 		if ( file_exists( WPAC_DIR . 'build/index.css' ) ) {
 			wp_register_style( 'wpac-app', WPAC_URL . 'build/index.css', array(), $asset['version'] );
 			wp_style_add_data( 'wpac-app', 'rtl', 'replace' );
@@ -93,6 +96,7 @@ final class App {
 			),
 			'can'         => array(
 				'editPosts'    => current_user_can( 'edit_posts' ),
+				'publishPosts' => current_user_can( 'publish_posts' ),
 				'editPages'    => current_user_can( 'edit_pages' ),
 				'upload'       => current_user_can( 'upload_files' ),
 				'manageTerms'  => current_user_can( 'manage_categories' ),
