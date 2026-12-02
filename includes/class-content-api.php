@@ -137,6 +137,11 @@ final class Content_API {
 	}
 
 	public static function editor_settings( \WP_REST_Request $r ): \WP_REST_Response {
+		// Core copies the registered styles and scripts into the editor's iframe; outside
+		// wp-admin they may not exist yet in a REST request.
+		wp_styles();
+		wp_scripts();
+
 		$post    = (int) $r['post'] ? get_post( (int) $r['post'] ) : null;
 		$context = new \WP_Block_Editor_Context(
 			array(
