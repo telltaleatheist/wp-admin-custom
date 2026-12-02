@@ -63,7 +63,6 @@ final class Home_API {
 					'count'   => $waiting,
 					'title'   => _n( 'Comment waiting for approval', 'Comments waiting for approval', $waiting, 'wp-admin-custom' ),
 					'route'   => 'comments',
-					'wpAdmin' => 'edit-comments.php?comment_status=moderated',
 				);
 			}
 		}

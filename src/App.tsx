@@ -7,6 +7,7 @@ import { NotFound } from './screens/NotFound';
 import { Settings } from './screens/Settings';
 import { Pages, Posts } from './screens/Content';
 import { Home } from './screens/Home';
+import { Comments } from './screens/Comments';
 
 /** Screens that are built. Every other section shows its placeholder. */
 const screens: Record< string, ComponentType > = {
@@ -14,6 +15,7 @@ const screens: Record< string, ComponentType > = {
 	settings: Settings,
 	posts: Posts,
 	pages: Pages,
+	comments: Comments,
 };
 
 export function App() {

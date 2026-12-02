@@ -36,7 +36,7 @@ interface HomeData {
 }
 
 /** Routes that have a real WPA screen; anything else opens in WP Admin. */
-const built = new Set( [ 'posts', 'pages', 'settings' ] );
+const built = new Set( [ 'posts', 'pages', 'settings', 'comments' ] );
 
 function greeting(): string {
 	const h = new Date().getHours();
@@ -116,7 +116,7 @@ export function Home() {
 					<p className="wpac-home__totals">
 						<a href={ href( 'posts' ) }><b>{ data.totals.posts }</b> published { data.totals.posts === 1 ? 'post' : 'posts' }</a>
 						<a href={ href( 'pages' ) }><b>{ data.totals.pages }</b> { data.totals.pages === 1 ? 'page' : 'pages' }</a>
-						<a href={ wpAdminUrl( 'edit-comments.php' ) }><b>{ data.totals.comments }</b> { data.totals.comments === 1 ? 'comment' : 'comments' }</a>
+						<a href={ href( 'comments', 'status', 'approve' ) }><b>{ data.totals.comments }</b> { data.totals.comments === 1 ? 'comment' : 'comments' }</a>
 					</p>
 				</>
 			) }

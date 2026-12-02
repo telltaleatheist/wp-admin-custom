@@ -51,6 +51,25 @@ final class Content_API {
 		);
 		register_rest_route(
 			self::NS,
+			'/comment-counts',
+			array(
+				'methods'             => 'GET',
+				'callback'            => static function () {
+					$c = wp_count_comments();
+					return rest_ensure_response(
+						array(
+							'hold'    => (int) $c->moderated,
+							'approve' => (int) $c->approved,
+							'spam'    => (int) $c->spam,
+							'trash'   => (int) $c->trash,
+						)
+					);
+				},
+				'permission_callback' => static fn() => current_user_can( 'moderate_comments' ),
+			)
+		);
+		register_rest_route(
+			self::NS,
 			'/editor-settings',
 			array(
 				'methods'             => 'GET',
