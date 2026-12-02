@@ -1,0 +1,21 @@
+<?php
+/**
+ * Plugin Name: WP Admin Custom
+ * Description: A modern, intuitive JavaScript admin for WordPress. "Back to WP Admin" is always one click away.
+ * Version: 0.1.0
+ * Requires at least: 6.5
+ * Requires PHP: 8.1
+ * License: GPL-2.0-or-later
+ * Text Domain: wp-admin-custom
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'WPAC_FILE', __FILE__ );
+define( 'WPAC_DIR', plugin_dir_path( __FILE__ ) );
+define( 'WPAC_URL', plugin_dir_url( __FILE__ ) );
+define( 'WPAC_SLUG', 'wp-admin-custom' );
+
+require_once WPAC_DIR . 'includes/class-app.php';
+
+WPAC\App::init();
